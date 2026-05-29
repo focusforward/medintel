@@ -16,15 +16,14 @@ app.add_middleware(
 @app.post("/api/intel")
 async def proxy(request: Request):
     payload = await request.json()
-    api_key = os.environ.get("ANTHROPIC_API_KEY", "")
+    api_key = os.environ.get("OPENAI_API_KEY", "")
     if not api_key:
-        return JSONResponse({"error": {"message": "ANTHROPIC_API_KEY not set"}}, status_code=500)
+        return JSONResponse({"error": {"message": "OPENAI_API_KEY not set"}}, status_code=500)
     async with httpx.AsyncClient(timeout=90) as client:
         r = await client.post(
-            "https://api.anthropic.com/v1/messages",
+            "https://api.openai.com/v1/chat/completions",
             headers={
-                "x-api-key": api_key,
-                "anthropic-version": "2023-06-01",
+                "Authorization": f"Bearer {api_key}",
                 "content-type": "application/json",
             },
             json=payload,
