@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedPrep Intel</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f9f8f6;--surface:#fff;--surface2:#f4f3f0;--border:#e8e5e0;--borderl:#f0ede8;
+  --text:#1a1816;--muted:#6b6560;--hint:#a09a93;
+  --accent:#c8451a;--accl:#fdf1ed;
+  --green:#2d7a4f;--greenl:#edf7f2;
+  --amber:#b87a1a;--amberl:#fdf6e8;
+  --blue:#1a4a8a;--bluel:#edf2fb;
+  --serif:'Instrument Serif',Georgia,serif;
+  --sans:'DM Sans',system-ui,sans-serif;
+  --r:12px;--rs:8px;
+}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
+
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100}
+.logo-name{font-family:var(--serif);font-size:20px;letter-spacing:-0.3px}
+.logo-tag{font-size:11px;color:var(--hint);font-weight:300;letter-spacing:0.5px;text-transform:uppercase;margin-left:8px}
+.header-right{display:flex;align-items:center;gap:12px}
+.seg{display:flex;gap:2px;background:var(--surface2);border-radius:8px;padding:3px;border:1px solid var(--border)}
+.seg button{padding:5px 14px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:all 0.15s;font-family:var(--sans)}
+.seg button.active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.run-btn{padding:8px 20px;background:var(--text);color:#fff;border:none;border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans);display:flex;align-items:center;gap:7px;transition:opacity 0.15s}
+.run-btn:hover{opacity:0.85}
+.run-btn:disabled{opacity:0.4;cursor:not-allowed}
+.spin{width:13px;height:13px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;display:none}
+.run-btn.loading .spin{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+main{max-width:1100px;margin:0 auto;padding:28px 24px 48px}
+.datebar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.datelabel{font-family:var(--serif);font-size:26px;letter-spacing:-0.5px}
+.datelabel span{color:var(--hint);font-style:italic}
+.lastrun{font-size:12px;color:var(--hint)}
+.slabel{font-size:10px;font-weight:500;letter-spacing:1.2px;text-transform:uppercase;color:var(--hint);margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.ctitle{font-size:11px;font-weight:500;letter-spacing:0.8px;text-transform:uppercase;color:var(--hint);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.dot{width:6px;height:6px;border-radius:50%}
+.dr{background:var(--accent)}.dg{background:var(--green)}.da{background:var(--amber)}.db{background:var(--blue)}
+
+.pain-item{padding:10px 14px;background:var(--surface2);border-radius:var(--rs);border-left:3px solid var(--border);font-size:13px;color:var(--text);line-height:1.45;margin-bottom:8px}
+.pain-item.high{border-left-color:var(--accent)}
+.pain-item.medium{border-left-color:var(--amber)}
+.pmeta{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+.badge{font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px}
+.br{background:var(--accl);color:var(--accent)}
+.ba{background:var(--amberl);color:var(--amber)}
+.bg{background:var(--greenl);color:var(--green)}
+.bb{background:var(--bluel);color:var(--blue)}
+.bx{background:var(--surface2);color:var(--muted)}
+.psrc{font-size:10px;color:var(--hint)}
+
+.spike-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--borderl)}
+.spike-item:last-child{border-bottom:none}
+.sbrand{font-size:11px;font-weight:500;color:var(--muted);width:68px;flex-shrink:0;padding-top:1px}
+.scomplaint{font-size:13px;color:var(--text);line-height:1.4}
+.svol{font-size:11px;color:var(--hint);margin-top:3px}
+
+.strike-card{background:var(--text);border:none}
+.strike-card .ctitle{color:rgba(255,255,255,0.45)}
+.sw-title{font-family:var(--serif);font-size:22px;letter-spacing:-0.3px;line-height:1.3;color:#fff;margin-bottom:8px}
+.sw-desc{font-size:13px;color:rgba(255,255,255,0.6);line-height:1.5;margin-bottom:12px}
+.tbar{height:3px;background:rgba(255,255,255,0.15);border-radius:2px;overflow:hidden}
+.tfill{height:100%;background:#ff7a5a;border-radius:2px;width:65%}
+
+.gap-item{padding:12px 14px;background:var(--surface2);border-radius:var(--rs);display:flex;gap:12px;align-items:flex-start;margin-bottom:8px}
+.garrow{font-size:14px;color:var(--muted);margin-top:2px;flex-shrink:0}
+.gfear{font-size:12px;color:var(--muted);margin-bottom:2px}
+.gfeature{font-size:13px;font-weight:500;color:var(--text)}
+.gcta{font-size:11px;color:var(--accent);margin-top:3px;font-style:italic}
+
+.creative-card{padding:16px;background:var(--surface2);border-radius:var(--rs);border:1px solid var(--borderl)}
+.ctype{font-size:10px;font-weight:500;letter-spacing:0.8px;text-transform:uppercase;color:var(--hint);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.copy-btn{font-size:10px;color:var(--hint);background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;cursor:pointer;font-family:var(--sans);transition:all 0.12s}
+.copy-btn:hover{color:var(--text);border-color:var(--muted)}
+.chook{font-family:var(--serif);font-size:15px;color:var(--text);line-height:1.4;margin-bottom:6px}
+.cbody{font-size:12px;color:var(--muted);line-height:1.5}
+
+.cal-item{display:flex;gap:12px;align-items:flex-start;padding:9px 12px;background:var(--surface2);border-radius:var(--rs);margin-bottom:6px}
+.cday{font-size:10px;font-weight:500;color:var(--hint);width:32px;flex-shrink:0;padding-top:2px;text-transform:uppercase;letter-spacing:0.5px}
+.cpost{font-size:13px;color:var(--text);line-height:1.4;margin-bottom:4px}
+
+.persona-card{padding:14px;background:var(--surface2);border-radius:var(--rs);border:1px solid var(--borderl);margin-bottom:8px}
+.pname{font-weight:500;font-size:13px;margin-bottom:3px}
+.pdesc{font-size:12px;color:var(--muted);line-height:1.45;margin-bottom:6px}
+.phook{font-size:12px;color:var(--accent);font-style:italic}
+
+.card-full{margin-bottom:16px}
+.err{padding:14px 16px;background:#fef2f2;border:1px solid #fecaca;border-radius:var(--rs);color:#b91c1c;font-size:13px}
+.empty-state{text-align:center;padding:48px 24px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r)}
+.es-title{font-family:var(--serif);font-size:18px;color:var(--muted);margin-bottom:6px}
+.es-sub{font-size:13px;color:var(--hint)}
+
+@media(max-width:720px){
+  .g2,.g3{grid-template-columns:1fr}
+  header{padding:0 16px;flex-wrap:wrap;height:auto;gap:10px;padding-top:12px;padding-bottom:12px}
+  main{padding:20px 16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <span class="logo-name">MedPrep Intel</span>
+    <span class="logo-tag">Marketing Intelligence Engine</span>
+  </div>
+  <div class="header-right">
+    <div class="seg" id="seg">
+      <button class="active" onclick="setPlatform(this,'neetpg')">NEET PG</button>
+      <button onclick="setPlatform(this,'neetug')">NEET UG</button>
+      <button onclick="setPlatform(this,'fmge')">FMGE</button>
+    </div>
+    <button class="run-btn" id="runBtn" onclick="runIntel()">
+      <div class="spin" id="spin"></div>
+      <span id="btnTxt">Run Intelligence</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="datebar">
+    <div class="datelabel">Today, <span id="todayDate"></span></div>
+    <div class="lastrun" id="lastRun">Not run yet</div>
+  </div>
+  <div id="out">
+    <div class="empty-state">
+      <div class="es-title">Ready to run</div>
+      <div class="es-sub">Select a platform and hit Run Intelligence to generate today's brief.</div>
+    </div>
+  </div>
+</main>
+
+<script>
+let platform = 'neetpg';
+const labels = {neetpg:'NEET PG / NEET SS',neetug:'NEET UG',fmge:'FMGE / NEXT'};
+
+document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+
+function setPlatform(el, p) {
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  platform = p;
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='Copied!';
+    setTimeout(()=>btn.textContent='Copy',1500);
+  });
+}
+
+async function runIntel() {
+  const btn=document.getElementById('runBtn');
+  const spin=document.getElementById('spin');
+  const btnTxt=document.getElementById('btnTxt');
+  btn.classList.add('loading');btn.disabled=true;btnTxt.textContent='Analysing...';
+  document.getElementById('lastRun').textContent='Running...';
+  document.getElementById('out').innerHTML='<div class="empty-state"><div class="es-title" style="color:var(--hint)">Generating brief...</div></div>';
+
+  const plabel=labels[platform];
+  const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+
+  const prompt=`You are a sharp marketing intelligence analyst for Indian medical competitive exam prep. Platform: ${plabel}. Date: ${today}.
+
+Generate a realistic daily marketing intelligence brief. Use real competitor names: Marrow, PrepLadder, DAMS, Aakash, Allen, Unacademy, INICET, Disha. Use real Indian medical student language, real exam cycles, real subject names.
+
+Return ONLY a valid JSON object. No markdown fences, no explanation. Exactly this structure:
+
+{
+  "painPhrases": [
+    { "phrase": "student complaint in their own words", "intensity": "high|medium|low", "source": "Reddit/Telegram/YouTube", "badge": "Cost|Content|Time|UI|Syllabus" }
+  ],
+  "competitorSpikes": [
+    { "brand": "competitor name", "complaint": "specific complaint circulating now", "volume": "e.g. 35+ posts in 48h" }
+  ],
+  "strikeWindow": {
+    "title": "What opportunity exists right now in 6 words max",
+    "description": "Why this 48-72h window is the right time to push ads or content",
+    "urgencyHours": 48
+  },
+  "gapToFeature": [
+    { "fear": "student fear", "feature": "your platform feature addressing it", "cta": "exact one-liner ad hook" }
+  ],
+  "contentCalendar": [
+    { "day": "DAY 1", "post": "specific post idea with context", "channels": ["Instagram","Telegram"] }
+  ],
+  "creatives": [
+    { "type": "Instagram Reel|Telegram Post|WhatsApp Broadcast", "hook": "opening headline", "body": "2-3 line copy" }
+  ],
+  "personas": [
+    { "name": "Persona archetype", "desc": "2-line profile", "hook": "fear-based one-liner that converts this persona" }
+  ]
+}
+
+Make painPhrases 5 items, competitorSpikes 3, gapToFeature 3, contentCalendar 5 items DAY 1 through DAY 5, creatives 3, personas 2. All deeply specific to ${plabel} in India. Output only valid JSON.`;
+
+  try {
+    const res=await fetch('/api/intel',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:3000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await res.json();
+    if(data.error) throw new Error(data.error.message);
+    const raw=data.content.map(b=>b.text||'').join('');
+    const clean=raw.replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
+    let intel;
+    try{intel=JSON.parse(clean);}
+    catch(e){
+      const m=clean.match(/\{[\s\S]*\}/);
+      if(m) intel=JSON.parse(m[0]);
+      else throw new Error('Parse error — try again.');
+    }
+    renderOutput(intel);
+    document.getElementById('lastRun').textContent='Last updated '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+' · '+labels[platform];
+  } catch(err) {
+    document.getElementById('out').innerHTML=`<div class="err">Error: ${esc(err.message)}</div>`;
+    document.getElementById('lastRun').textContent='Run failed';
+  }
+
+  btn.classList.remove('loading');btn.disabled=false;btnTxt.textContent='Run Intelligence';
+}
+
+function ibadge(intensity){
+  if(intensity==='high') return '<span class="badge br">High</span>';
+  if(intensity==='medium') return '<span class="badge ba">Medium</span>';
+  return '<span class="badge bx">Low</span>';
+}
+
+function fbadge(badge){
+  const m={Cost:'br',Content:'bg',Time:'ba',UI:'bb',Syllabus:'bb'};
+  return badge?`<span class="badge ${m[badge]||'bx'}">${esc(badge)}</span>`:'';
+}
+
+function chbadge(ch){
+  const m={Instagram:'br',YouTube:'br',Telegram:'bb',WhatsApp:'bg'};
+  return `<span class="badge ${m[ch]||'bx'}">${esc(ch)}</span>`;
+}
+
+function renderOutput(d){
+  let h='';
+
+  h+=`<div class="g2">`;
+  h+=`<div class="card"><div class="ctitle"><span class="dot dr"></span>Student pain phrases</div>`;
+  (d.painPhrases||[]).forEach(p=>{
+    h+=`<div class="pain-item ${p.intensity||''}">
+      <div style="font-size:13px;line-height:1.45">"${esc(p.phrase)}"</div>
+      <div class="pmeta">${ibadge(p.intensity)}${fbadge(p.badge)}<span class="psrc">${esc(p.source||'')}</span></div>
+    </div>`;
+  });
+  h+=`</div>`;
+
+  h+=`<div class="card"><div class="ctitle"><span class="dot da"></span>Competitor complaint spikes</div>`;
+  (d.competitorSpikes||[]).forEach(s=>{
+    h+=`<div class="spike-item">
+      <div class="sbrand">${esc(s.brand)}</div>
+      <div><div class="scomplaint">${esc(s.complaint)}</div><div class="svol">${esc(s.volume)}</div></div>
+    </div>`;
+  });
+  h+=`</div></div>`;
+
+  const sw=d.strikeWindow||{};
+  h+=`<div class="card strike-card card-full">
+    <div class="ctitle"><span class="dot" style="background:#ff7a5a"></span>Strike window — act now</div>
+    <div class="sw-title">${esc(sw.title)}</div>
+    <div class="sw-desc">${esc(sw.description)}</div>
+    <div class="tbar"><div class="tfill"></div></div>
+  </div>`;
+
+  h+=`<div class="g2">`;
+  h+=`<div class="card"><div class="ctitle"><span class="dot dg"></span>Gap → feature map</div>`;
+  (d.gapToFeature||[]).forEach(g=>{
+    h+=`<div class="gap-item">
+      <div class="garrow">→</div>
+      <div><div class="gfear">${esc(g.fear)}</div><div class="gfeature">${esc(g.feature)}</div><div class="gcta">${esc(g.cta)}</div></div>
+    </div>`;
+  });
+  h+=`</div>`;
+
+  h+=`<div class="card"><div class="ctitle"><span class="dot da"></span>7-day content calendar</div>`;
+  (d.contentCalendar||[]).forEach(c=>{
+    h+=`<div class="cal-item">
+      <div class="cday">${esc(c.day)}</div>
+      <div><div class="cpost">${esc(c.post)}</div><div style="display:flex;gap:5px;flex-wrap:wrap">${(c.channels||[]).map(ch=>chbadge(ch)).join('')}</div></div>
+    </div>`;
+  });
+  h+=`</div></div>`;
+
+  h+=`<div class="card card-full"><div class="ctitle"><span class="dot db"></span>Ready-to-use creatives</div><div class="g3">`;
+  (d.creatives||[]).forEach(c=>{
+    const txt=(c.hook||'')+'\n\n'+(c.body||'');
+    h+=`<div class="creative-card">
+      <div class="ctype">${esc(c.type)}<button class="copy-btn" onclick="copyText(${JSON.stringify(txt)},this)">Copy</button></div>
+      <div class="chook">${esc(c.hook)}</div>
+      <div class="cbody">${esc(c.body)}</div>
+    </div>`;
+  });
+  h+=`</div></div>`;
+
+  h+=`<div class="card card-full"><div class="ctitle"><span class="dot db"></span>Student personas & hooks</div>`;
+  (d.personas||[]).forEach(p=>{
+    h+=`<div class="persona-card">
+      <div class="pname">${esc(p.name)}</div>
+      <div class="pdesc">${esc(p.desc)}</div>
+      <div class="phook">"${esc(p.hook)}"</div>
+    </div>`;
+  });
+  h+=`</div>`;
+
+  document.getElementById('out').innerHTML=h;
+}
+</script>
+</body>
+</html>
